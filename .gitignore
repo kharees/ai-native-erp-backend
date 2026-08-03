@@ -1,0 +1,47 @@
+# ==============================================================================
+# AI-Native ERP Backend — .gitignore
+# ==============================================================================
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Editors ---
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# --- Python ---
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.benchmarks/
+dist/
+build/
+*.egg-info/
+.coverage
+htmlcov/
+test.db
+*.log
+logs/
+
+# --- Celery ---
+celerybeat-schedule
+celerybeat.pid
+
+# --- Secrets (never commit) ---
+*.pem
+*.key
+*.cert
+.env
+.env.*
+!.env.example
