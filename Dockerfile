@@ -32,9 +32,9 @@ USER appuser
 
 EXPOSE 8000
 
-# --workers 4 matches the documented production command in main.py's own
-# module docstring. Alembic migrations are NOT run here — apply them as a
-# separate step/job before starting new containers (running them from the
-# app's own entrypoint on every container start races multiple replicas
-# against each other during a rolling deploy).
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+# Railway injects PORT; default 8000 for local Docker.
+# Use 1 worker in the container image so healthchecks stay stable under
+# free-tier memory; scale via Railway replicas if needed.
+# Alembic migrations are NOT run here — apply as a separate release
+# step before routing traffic to new instances.
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
