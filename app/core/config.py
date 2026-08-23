@@ -28,6 +28,15 @@ class Settings(BaseSettings):
     APP_VERSION: str = "0.1.0"
     ENVIRONMENT: str = "development"  # development | staging | production
     DEBUG: bool = False
+    # Serves /api/docs, /api/redoc and /api/openapi.json even when
+    # ENVIRONMENT=production, where main.py otherwise disables all three.
+    # Exists so a deployment that needs a browsable schema doesn't have to
+    # downgrade ENVIRONMENT to do it -- that flag also gates the
+    # fail-closed private-bucket check in app/core/storage_security.py and
+    # DEBUG-level SQL echo, none of which should be weakened just to
+    # publish docs. Off by default: an open schema advertises every route,
+    # payload shape and error contract to anyone who finds the URL.
+    ENABLE_API_DOCS: bool = False
 
     # ------------------------------------------------------------------
     # Security

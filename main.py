@@ -150,6 +150,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         env=settings.ENVIRONMENT,
     )
 
+    if settings.ENVIRONMENT == "production" and settings.ENABLE_API_DOCS:
+        log.warning(
+            "api_docs_exposed_in_production",
+            detail="ENABLE_API_DOCS=true — /api/docs, /api/redoc and /api/openapi.json are publicly served",
+        )
+
     await init_db()
     await verify_order_capture_bucket_is_private()
     log.info("app_ready")
@@ -164,6 +170,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 # FastAPI Application
 # ===========================================================================
 
+# Interactive docs are off in production (security best practice) unless
+# ENABLE_API_DOCS explicitly opts a deployment back in -- see that setting
+# in app/core/config.py for why it's a separate flag rather than something
+# you get by downgrading ENVIRONMENT.
+DOCS_ENABLED: bool = settings.ENVIRONMENT != "production" or settings.ENABLE_API_DOCS
+
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
@@ -172,10 +184,9 @@ app = FastAPI(
         "All endpoints under `/api/v1` require a valid Supabase JWT "
         "(`Authorization: Bearer <token>`) unless documented otherwise."
     ),
-    # Disable interactive docs in production (security best practice)
-    docs_url="/api/docs"        if settings.ENVIRONMENT != "production" else None,
-    redoc_url="/api/redoc"      if settings.ENVIRONMENT != "production" else None,
-    openapi_url="/api/openapi.json" if settings.ENVIRONMENT != "production" else None,
+    docs_url="/api/docs"        if DOCS_ENABLED else None,
+    redoc_url="/api/redoc"      if DOCS_ENABLED else None,
+    openapi_url="/api/openapi.json" if DOCS_ENABLED else None,
     lifespan=lifespan,
 )
 
@@ -380,7 +391,7 @@ async def root() -> RootResponse:
         version=settings.APP_VERSION,
         environment=settings.ENVIRONMENT,
         status="operational",
-        docs_url="/api/docs" if settings.ENVIRONMENT != "production" else None,
+        docs_url="/api/docs" if DOCS_ENABLED else None,
     )
 
 
